@@ -9,18 +9,27 @@ set $term kitty
 # set $menu exec rofi -show drun
 set $menu exec fuzzel
 
-exec persway daemon --default-layout spiral
+# Fedora systemd/session integration (env import, cgroups, sway-session.target)
+include /etc/sway/config.d/*
+
+# We start swaybg ourselves below; stop sway spawning an empty background
+# client on every reload (it shows up as a stray `swaybg` process).
+swaybg_command -
+
+# exec persway daemon --default-layout spiral
 exec wl-paste --type text --watch cliphist store
 exec wl-paste --type image --watch cliphist store
 exec dbus-update-activation-environment --systemd DISPLAY SWAYSOCK WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
 exec swaync
-exec_always kanshi
+exec kanshi
 exec swaybg -i /usr/share/backgrounds/f43/default/f43-01-day.jxl -m fill
 # output "*" bg /usr/share/backgrounds/f40/default/f40-01-day.png fill
 
+bindsym --to-code $mod+Shift+x exec swaylock -f -c 000000
+bindsym $mod+Escape exec swaylock -f -c 000000
 
 # Idle configuration
-exec_always swayidle -w \
+exec swayidle -w \
        timeout 180 'swaylock -f -c 000000' \
        timeout 240 'swaymsg "output * dpms off"' resume 'swaymsg "output * dpms on"' \
        before-sleep 'swaylock -f -c 000000' \
@@ -28,8 +37,8 @@ exec_always swayidle -w \
        timeout 480 "systemctl hibernate"
 
 # Input configuration
-input "1267:12553:ELAN2204:00_04F3:3109_Touchpad" {
-  dwt enabled
+input type:touchpad {
+    dwt enabled
     dwtp enabled
     accel_profile adaptive
     tap enabled
@@ -47,20 +56,29 @@ input * {
 
 ### Key bindings
 bindsym $mod+Return exec $term
-bindsym $mod+Shift+Return exec foot --app-id=floating_scratchpad
+bindsym $mod+Shift+Return exec ~/.config/sway/scratchpad-toggle.sh
 # Toggle swayidle on/off
-bindsym $mod+Shift+i exec ~/.config/sway/toggle-idle.sh
-bindsym $mod+q kill
-bindsym $mod+w exec firefox
-bindsym $mod+c exec code
-bindsym $mod+z exec foot
-bindsym $mod+Shift+p exec swaync-client -t -sw
-bindsym $mod+m exec grim -g "$(slurp -d)" $HOME/Pictures/Screenshots/$(date +%Y-%m-%dT%H-%M-%S).png
-bindsym $mod+Shift+m exec grim -g "$(slurp)" - | swappy -f -
-bindsym $mod+Alt+m exec grim $HOME/Pictures/Screenshots/$(date +%Y-%m-%dT%H-%M-%S).png
+bindsym --to-code $mod+Shift+i exec ~/.config/sway/toggle-idle.sh
+bindsym --to-code $mod+q kill
+bindsym --to-code $mod+w exec firefox
+bindsym --to-code $mod+c exec code --ozone-platform=wayland --enable-features=WaylandWindowDecorations
+bindsym --to-code $mod+z exec foot
+bindsym --to-code $mod+Shift+p exec swaync-client -t -sw
+bindsym --to-code $mod+m exec grim -g "$(slurp -d)" - | tee "$HOME/Pictures/Screenshots/$(date +%Y-%m-%dT%H-%M-%S).png" | wl-copy
+bindsym --to-code $mod+Shift+m exec grim -g "$(slurp)" - | swappy -f -
+bindsym --to-code $mod+Alt+m exec grim $HOME/Pictures/Screenshots/$(date +%Y-%m-%dT%H-%M-%S).png
+bindsym Print exec grim - | wl-copy
+bindsym Shift+Print exec grim -g "$(slurp)" - | wl-copy
+bindsym $mod+Print exec grim -g "$(slurp)" - | swappy -f -
 
-# Make sure scratchpad window is floating
-for_window [app_id="floating_scratchpad"] floating enable, move scratchpad, sticky enable, resize set 950 600, focus
+# Floating scratchpad terminal (toggled by scratchpad-toggle.sh)
+for_window [app_id="floating_scratchpad"] floating enable, sticky enable, resize set 1150 600, move position center
+for_window [app_id="in.cinny.Cinny"] border none
+
+for_window [app_id="pavucontrol"] floating enable, resize set 800 600, move position center
+for_window [app_id="blueman-manager"] floating enable, resize set 700 500, move position center
+for_window [app_id="nm-connection-editor"] floating enable, resize set 800 600, move position center
+for_window [app_id="mpv"] inhibit_idle fullscreen
 
 # Assign Apps to specific workspaces
 assign [app_id="org.mozilla.firefox"] workspace number 2
@@ -71,7 +89,7 @@ assign [app_id="org.pwmt.zathura"] workspace number 3
 bindsym Alt+space exec $menu
 
 # Clipboard history
-bindsym $mod+v exec cliphist list | fuzzel --dmenu --width 90 --lines 16 | cliphist decode | wl-copy
+bindsym --to-code $mod+v exec cliphist list | fuzzel --dmenu --width 90 --lines 16 | cliphist decode | wl-copy
 
 # Drag floating windows by holding down $mod and left mouse button.
 # Resize them with right mouse button + $mod.
@@ -81,13 +99,13 @@ bindsym $mod+v exec cliphist list | fuzzel --dmenu --width 90 --lines 16 | cliph
 floating_modifier $mod normal
 
 # Reload the configuration file
-bindsym $mod+Shift+r reload
+bindsym --to-code $mod+Shift+r reload
 
 # Exit sway (logs you out of your Wayland session)
 #bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit
 #shortcut. Do you really want to exit sway? This will end your Wayland session.'
 #-B 'Yes, exit sway' 'swaymsg exit'
-bindsym $mod+Shift+e exec sway exit
+bindsym --to-code $mod+Shift+e exec sway exit
 
 bindsym $mod+tab workspace next_on_output
 bindsym $mod+Shift+tab workspace prev_on_output
@@ -96,17 +114,17 @@ bindsym Alt+tab focus next
 bindsym Alt+Shift+tab focus prev
 
 # Focus the monitor to the left, right, up, or down
-bindsym $mod+Alt+h focus output left
-bindsym $mod+Alt+l focus output right
-bindsym $mod+Alt+k focus output up
-bindsym $mod+Alt+j focus output down
+bindsym --to-code $mod+Alt+h focus output left
+bindsym --to-code $mod+Alt+l focus output right
+bindsym --to-code $mod+Alt+k focus output up
+bindsym --to-code $mod+Alt+j focus output down
 
 # Moving around:
 # Move your focus around
-bindsym $mod+$left focus left
-bindsym $mod+$down focus down
-bindsym $mod+$up focus up
-bindsym $mod+$right focus right
+bindsym --to-code $mod+$left focus left
+bindsym --to-code $mod+$down focus down
+bindsym --to-code $mod+$up focus up
+bindsym --to-code $mod+$right focus right
 # Or use $mod+[up|down|left|right]
 bindsym $mod+Left focus left
 bindsym $mod+Down focus down
@@ -114,10 +132,10 @@ bindsym $mod+Up focus up
 bindsym $mod+Right focus right
 
 # Move the focused window with the same, but add Shift
-bindsym $mod+Shift+$left move left
-bindsym $mod+Shift+$down move down
-bindsym $mod+Shift+$up move up
-bindsym $mod+Shift+$right move right
+bindsym --to-code $mod+Shift+$left move left
+bindsym --to-code $mod+Shift+$down move down
+bindsym --to-code $mod+Shift+$up move up
+bindsym --to-code $mod+Shift+$right move right
 # Ditto, with arrow keys
 bindsym $mod+Shift+Left move left
 bindsym $mod+Shift+Down move down
@@ -126,52 +144,61 @@ bindsym $mod+Shift+Right move right
 
 # Workspaces:
 # Switch to workspace
-bindsym $mod+1 workspace number 1
-bindsym $mod+2 workspace number 2
-bindsym $mod+3 workspace number 3
-bindsym $mod+4 workspace number 4
-bindsym $mod+5 workspace number 5
-bindsym $mod+6 workspace number 6
-bindsym $mod+7 workspace number 7
-bindsym $mod+8 workspace number 8
-bindsym $mod+9 workspace number 9
-bindsym $mod+0 workspace number 10
+bindsym --to-code $mod+1 workspace number 1
+bindsym --to-code $mod+2 workspace number 2
+bindsym --to-code $mod+3 workspace number 3
+bindsym --to-code $mod+4 workspace number 4
+bindsym --to-code $mod+5 workspace number 5
+bindsym --to-code $mod+6 workspace number 6
+bindsym --to-code $mod+7 workspace number 7
+bindsym --to-code $mod+8 workspace number 8
+bindsym --to-code $mod+9 workspace number 9
+bindsym --to-code $mod+0 workspace number 10
 # Move focused container to workspace
-bindsym $mod+Shift+1 move container to workspace number 1
-bindsym $mod+Shift+2 move container to workspace number 2
-bindsym $mod+Shift+3 move container to workspace number 3
-bindsym $mod+Shift+4 move container to workspace number 4
-bindsym $mod+Shift+5 move container to workspace number 5
-bindsym $mod+Shift+6 move container to workspace number 6
-bindsym $mod+Shift+7 move container to workspace number 7
-bindsym $mod+Shift+8 move container to workspace number 8
-bindsym $mod+Shift+9 move container to workspace number 9
-bindsym $mod+Shift+0 move container to workspace number 10
+bindsym --to-code $mod+Shift+1 move container to workspace number 1
+bindsym --to-code $mod+Shift+2 move container to workspace number 2
+bindsym --to-code $mod+Shift+3 move container to workspace number 3
+bindsym --to-code $mod+Shift+4 move container to workspace number 4
+bindsym --to-code $mod+Shift+5 move container to workspace number 5
+bindsym --to-code $mod+Shift+6 move container to workspace number 6
+bindsym --to-code $mod+Shift+7 move container to workspace number 7
+bindsym --to-code $mod+Shift+8 move container to workspace number 8
+bindsym --to-code $mod+Shift+9 move container to workspace number 9
+bindsym --to-code $mod+Shift+0 move container to workspace number 10
 
 # Note: workspaces can have any name you want, not just numbers.
 # We just use 1-10 as the default.
 
 # Move workspaces between outputs
-bindsym $mod+Control+Shift+L move workspace to output right
-bindsym $mod+Control+Shift+H move workspace to output left
-bindsym $mod+Control+Shift+J move workspace to output down
-bindsym $mod+Control+Shift+K move workspace to output up
+bindsym --to-code $mod+Control+Shift+l move workspace to output right
+bindsym --to-code $mod+Control+Shift+h move workspace to output left
+bindsym --to-code $mod+Control+Shift+j move workspace to output down
+bindsym --to-code $mod+Control+Shift+k move workspace to output up
+
+# Touchpad gestures: 3-finger for workspaces/windows, 4-finger for outputs
+bindgesture swipe:3:right workspace prev
+bindgesture swipe:3:left  workspace next
+bindgesture swipe:3:up    fullscreen enable
+bindgesture swipe:3:down  fullscreen disable
+
+# Holds
+bindgesture hold:4 exec fuzzel
 
 # Layout stuff:
 #
 # You can "split" the current object of your focus with
 # $mod+b or $mod+v, for horizontal and vertical splits
 # respectively.
-bindsym $mod+b splith
-bindsym $mod+d splitv
+bindsym --to-code $mod+b splith
+bindsym --to-code $mod+d splitv
 
 # Switch the current container between different layout styles
-bindsym $mod+s layout stacking
-bindsym $mod+t layout tabbed
-bindsym $mod+e layout toggle split
+bindsym --to-code $mod+s layout stacking
+bindsym --to-code $mod+t layout tabbed
+bindsym --to-code $mod+e layout toggle split
 
 # Make the current focus fullscreen
-bindsym $mod+f fullscreen
+bindsym --to-code $mod+f fullscreen
 
 # Toggle the current focus between tiling and floating mode
 bindsym $mod+Shift+space floating toggle
@@ -180,21 +207,21 @@ bindsym $mod+Shift+space floating toggle
 bindsym $mod+space focus mode_toggle
 
 # Move focus to the parent container
-bindsym $mod+a focus parent
+bindsym --to-code $mod+a focus parent
 
 # Scratchpad:
 # Move the currently focused window to the scratchpad
-bindsym $mod+Shift+minus move scratchpad
+bindsym --to-code $mod+Shift+minus move scratchpad
 # Show the next scratchpad window or hide the focused scratchpad window.
 # If there are multiple scratchpad windows, this command cycles through them.
-bindsym $mod+minus scratchpad show
+bindsym --to-code $mod+minus scratchpad show
 
 # Resizing containers:
 mode "resize" {
-    bindsym $left resize shrink width 10px
-    bindsym $up resize grow height 10px
-    bindsym $down resize shrink height 10px
-    bindsym $right resize grow width 10px
+    bindsym --to-code $left resize shrink width 10px
+    bindsym --to-code $up resize grow height 10px
+    bindsym --to-code $down resize shrink height 10px
+    bindsym --to-code $right resize grow width 10px
 
 # Ditto, with arrow keys
     bindsym Left resize shrink width 10px
@@ -206,12 +233,28 @@ mode "resize" {
     bindsym Return mode "default"
     bindsym Escape mode "default"
 }
-bindsym $mod+r mode "resize"
+bindsym --to-code $mod+r mode "resize"
 #--Gaps--
 gaps inner 5
 #--Title Bars--
 default_border pixel 3
 default_floating_border pixel 3
+titlebar_padding 8 4
+font pango:monospace 9
+
+# Tokyo Night colors: border, background, text, indicator, child_border
+client.focused          #7aa2f7 #1a1b26 #c0caf5 #7aa2f7 #7aa2f7
+client.focused_inactive #414868 #24283b #a9b1d6 #414868 #414868
+client.unfocused        #414868 #24283b #a9b1d6 #414868 #414868
+client.urgent           #f7768e #24283b #c0caf5 #f7768e #f7768e
+
+default_orientation auto
+workspace_auto_back_and_forth yes
+focus_wrapping workspace
+smart_gaps inverse_outer
+gaps outer 10
+smart_borders on
+hide_edge_borders smart
 
 # Status Bar:
 # Read `man 5 sway-bar` for more information about this section.
@@ -220,13 +263,14 @@ bar {
 }
 
 # Media keys
-bindsym XF86Eject exec eject -T
-bindsym XF86AudioRaiseVolume exec pamixer -i 5
-bindsym XF86AudioLowerVolume exec pamixer -d 5
-bindsym XF86AudioMute exec pamixer --toggle-mute
-bindsym XF86MonBrightnessUp exec brightnessctl set +5%
-bindsym XF86MonBrightnessDown exec brightnessctl set 5%-
-bindsym XF86AudioPlay exec playerctl play-pause
-bindsym XF86AudioNext exec playerctl next
-bindsym XF86AudioPrev exec playerctl previous
-bindsym XF86AudioMicMute exec pactl set-source-mute @DEFAULT_SOURCE@ toggle
+bindsym XF86PowerOff exec wlogout
+bindsym --locked XF86Eject exec eject -T
+bindsym --locked XF86AudioRaiseVolume exec pamixer -i 5
+bindsym --locked XF86AudioLowerVolume exec pamixer -d 5
+bindsym --locked XF86AudioMute exec pamixer --toggle-mute
+bindsym --locked XF86MonBrightnessUp exec brightnessctl set +5%
+bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+bindsym --locked XF86AudioPlay exec playerctl play-pause
+bindsym --locked XF86AudioNext exec playerctl next
+bindsym --locked XF86AudioPrev exec playerctl previous
+bindsym --locked XF86AudioMicMute exec pactl set-source-mute @DEFAULT_SOURCE@ toggle
