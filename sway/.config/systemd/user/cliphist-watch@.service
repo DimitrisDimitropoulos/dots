@@ -1,0 +1,17 @@
+[Unit]
+Description=Clipboard history watcher (%i)
+Documentation=https://github.com/sentriz/cliphist
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+# cliphist is user-installed in ~/.local/bin, which is not in the default
+# systemd PATH; without this the watcher can never store anything.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=/usr/bin/wl-paste --type %i --watch cliphist store
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

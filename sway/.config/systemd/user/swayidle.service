@@ -1,0 +1,20 @@
+[Unit]
+Description=Idle manager for sway (lock, DPMS, suspend, hibernate)
+Documentation=man:swayidle(1)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/swayidle -w \
+    timeout 180 "swaylock -f -c 000000" \
+    timeout 240 "swaymsg \"output * dpms off\"" \
+    resume "swaymsg \"output * dpms on\"" \
+    before-sleep "swaylock -f -c 000000" \
+    timeout 360 "systemctl suspend" \
+    timeout 480 "systemctl hibernate"
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

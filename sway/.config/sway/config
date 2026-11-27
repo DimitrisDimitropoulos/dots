@@ -17,24 +17,20 @@ include /etc/sway/config.d/*
 swaybg_command -
 
 # exec persway daemon --default-layout spiral
-exec wl-paste --type text --watch cliphist store
-exec wl-paste --type image --watch cliphist store
+
+# Long-running session daemons are managed by systemd user units
+# (~/.config/systemd/user, started via sway-session.target):
+#   kanshi.service, swaync.service, swayidle.service,
+#   cliphist-watch@text.service, cliphist-watch@image.service
+# Waybar is started by the bar block below, and the wallpaper stays here
+# because it is tied to the output layout.
+# Kept as a fallback for systems without /etc/sway/config.d (non-Fedora).
 exec dbus-update-activation-environment --systemd DISPLAY SWAYSOCK WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
-exec swaync
-exec kanshi
 exec swaybg -i /usr/share/backgrounds/f43/default/f43-01-day.jxl -m fill
 # output "*" bg /usr/share/backgrounds/f40/default/f40-01-day.png fill
 
 bindsym --to-code $mod+Shift+x exec swaylock -f -c 000000
 bindsym $mod+Escape exec swaylock -f -c 000000
-
-# Idle configuration
-exec swayidle -w \
-       timeout 180 'swaylock -f -c 000000' \
-       timeout 240 'swaymsg "output * dpms off"' resume 'swaymsg "output * dpms on"' \
-       before-sleep 'swaylock -f -c 000000' \
-       timeout 360 "systemctl suspend" \
-       timeout 480 "systemctl hibernate"
 
 # Input configuration
 input type:touchpad {
