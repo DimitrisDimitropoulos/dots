@@ -1,7 +1,7 @@
 function ll
     if command -q eza
-        eza -laho --no-filesize --no-user --color-scale --no-git --time-style iso --color=always $argv
+        eza -laho --sort=modified --no-filesize --no-user --color-scale --no-git --time-style iso --color=always $argv
     else
-        ls -l $argv
+        ls -lt $argv
     end
 end
