@@ -18,24 +18,18 @@ set -x XDG_PICTURES_DIR $HOME/Pictures
 set -x XDG_DOCUMENTS_DIR $HOME/Documents
 set -x GRIM_DEFAULT_DIR $XDG_PICTURES_DIR/Screenshots
 
-# Local bin path
-set -x PATH $HOME/.local/bin $PATH
-# Cargo path
+# Cargo / Rustup
 set -x CARGO_HOME $XDG_DATA_HOME/cargo
-set -x PATH $CARGO_HOME/bin $PATH
-# Rustup path
 set -x RUSTUP_HOME $XDG_DATA_HOME/rustup
-# Nodejs path
-set -x PATH /bin/node $PATH
+
+fish_add_path $HOME/.local/bin \
+    $XDG_DATA_HOME/cargo/bin \
+    $HOME/.local/share/nvim/mason/bin \
+    $HOME/.local/share/bob/nvim-bin \
+    /var/lib/flatpak/exports/bin
 set -x NPM_CONFIG_USERCONFIG $XDG_CONFIG_HOME/npm/npmrc
-# Mason path
-set -x PATH $HOME/.local/share/nvim/mason/bin/ $PATH
-# Bob path
-set -x PATH $HOME/.local/share/bob/nvim-bin $PATH
 # Dotnet
 set -x DOTNET_CLI_HOME $XDG_DATA_HOME/dotnet
-# Flatpaks
-set -x PATH /var/lib/flatpak/exports/bin $PATH
 
 if type -q nvim &>/dev/null
     set -x EDITOR nvim
@@ -62,4 +56,6 @@ set -gx FZF_DEFAULT_OPTS '--min-height=30 --layout=reverse --cycle --info=inline
 # Ctrl-R history picker settings
 set -gx FZF_CTRL_R_OPTS "--no-sort --border --preview='' --preview-window=hidden"
 
-zoxide init fish | source
+if status is-interactive; and type -q zoxide
+    zoxide init fish | source
+end
