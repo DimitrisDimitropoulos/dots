@@ -1,5 +1,6 @@
 if status is-interactive
     bind \cH backward-kill-word
+    bind \cr 'history | fzf --no-sort --border --preview="" | read -l line; and commandline $line'
     abbr -a vi nvim
     abbr -a vi-swap "cd $HOME/.local/state/nvim/swap/"
 end
