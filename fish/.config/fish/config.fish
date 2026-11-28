@@ -7,34 +7,6 @@ end
 
 set fish_greeting
 
-function pretty_path
-    set_color normal
-    set_color -i yellow
-    echo (pwd | sed "s|^$HOME|~|g")
-end
-
-function get_branch
-    set_color normal
-    set_color grey
-    if test (git status --untracked-files=no --porcelain 2> /dev/null | wc -l) -eq 0
-        set indicator ""
-    else
-        set indicator "*"
-    end
-    set branch_name (git rev-parse --abbrev-ref HEAD 2> /dev/null)
-    if test "$branch_name" != ""
-        echo "($branch_name$indicator)"
-    else
-        echo ""
-    end
-end
-
-function fish_prompt
-    echo (date '+%T') (pretty_path) (get_branch)
-    set_color -io magenta
-    echo "λ:"
-end
-
 set -x XDG_CACHE_HOME $HOME/.cache
 set -x XDG_CONFIG_HOME $HOME/.config
 set -x XDG_DATA_HOME $HOME/.local/share
