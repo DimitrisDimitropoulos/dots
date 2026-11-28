@@ -1,8 +1,11 @@
 if status is-interactive
     bind \cH backward-kill-word
-    bind \cr 'history | fzf --no-sort --border --preview="" | read -l line; and commandline $line'
     abbr -a vi nvim
     abbr -a vi-swap "cd $HOME/.local/state/nvim/swap/"
+
+    if type -q fzf
+        fzf --fish | source
+    end
 end
 
 set fish_greeting
@@ -56,5 +59,7 @@ set -gx FZF_DEFAULT_OPTS '--min-height=30 --layout=reverse --cycle --info=inline
 --bind=alt-h:toggle-preview
 --bind=alt-u:preview-half-page-up 
 --bind=alt-d:preview-half-page-down'
+# Ctrl-R history picker settings
+set -gx FZF_CTRL_R_OPTS "--no-sort --border --preview='' --preview-window=hidden"
 
 zoxide init fish | source
