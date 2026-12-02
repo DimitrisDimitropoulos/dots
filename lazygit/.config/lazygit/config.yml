@@ -1,8 +1,8 @@
 git:
   overrideGpg: true
-  paging:
-    colorArg: always
-    pager: delta --dark --paging=never
+  diffRenderers:
+    - colorArg: always
+      command: delta --dark --paging=never
 gui:
   showBottomLine: false
   theme:
